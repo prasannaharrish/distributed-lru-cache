@@ -106,15 +106,14 @@ public final class LruCache<K, V> implements Cache<K, V> {
     }
 
     private void addFirst(Node<K, V> newNode) {
-
-        newNode.prev = null;
-        newNode.next = head;
-        if (head == null) {
-            tail = newNode; //if head is null then it is the first insertion so head and tail both points the new node
-        } else {
-            head.prev = newNode;
-        }
+        Node<K, V> prevHead = head;
         head = newNode;
+        if (prevHead == null) {
+            tail = newNode;  //if head is null then it is the first insertion so head and tail both points the new node
+        } else {
+            newNode.next = prevHead;
+            prevHead.prev = newNode;
+        }
 
     }
 
@@ -123,7 +122,7 @@ public final class LruCache<K, V> implements Cache<K, V> {
         return size;
     }
 
-    private class Node<K, V> {
+    private static class Node<K, V> {
 
         private final K key;
         private V value;
@@ -134,7 +133,6 @@ public final class LruCache<K, V> implements Cache<K, V> {
             this.key = key;
             this.value = value;
         }
-
 
     }
 }
