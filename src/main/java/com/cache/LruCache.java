@@ -1,6 +1,7 @@
 package com.cache;
 
 import java.util.HashMap;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -33,18 +34,23 @@ public final class LruCache<K, V> implements Cache<K, V> {
     @Override
     public Optional<V> get(K key) {
 
+        Objects.requireNonNull(key, "key must not be null");
+
         Node<K, V> kvNode = map.get(key);
 
-        if (kvNode == null || kvNode.value == null) {
+        if (kvNode == null) {
             return Optional.empty();
         }
 
+        moveToFirst(kvNode);
         return Optional.of(kvNode.value);
     }
 
     @Override
     public void put(K key, V value) {
 
+        Objects.requireNonNull(key, "key must not be null");
+        Objects.requireNonNull(value, "value must not be null");
 
         Node<K, V> exNode = map.get(key);
 
@@ -54,12 +60,19 @@ public final class LruCache<K, V> implements Cache<K, V> {
             moveToFirst(exNode);
 
         } else {
+
+            if (size == capacity) {
+                Node<K, V> currTail = tail;
+                detach(tail);
+                map.remove(currTail.key);
+                size--;
+
+            }
             Node<K, V> node = new Node<>(key, value);
             addFirst(node);
             map.put(key, node);
             size++;
         }
-
     }
 
     private void moveToFirst(Node<K, V> exNode) {
