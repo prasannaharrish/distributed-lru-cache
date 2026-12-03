@@ -32,7 +32,14 @@ public final class LruCache<K, V> implements Cache<K, V> {
 
     @Override
     public Optional<V> get(K key) {
-        return Optional.empty();
+
+        Node<K, V> kvNode = map.get(key);
+
+        if (kvNode == null || kvNode.value == null) {
+            return Optional.empty();
+        }
+
+        return Optional.of(kvNode.value);
     }
 
     @Override
@@ -42,22 +49,25 @@ public final class LruCache<K, V> implements Cache<K, V> {
         Node<K, V> exNode = map.get(key);
 
         if (exNode != null) {
+
             exNode.value = value;
-
-            if (exNode == head) {
-                return;
-            }
-
-            detach(exNode);
-            moveToFront(exNode);
+            moveToFirst(exNode);
 
         } else {
             Node<K, V> node = new Node<>(key, value);
-            moveToFront(node);
+            addFirst(node);
             map.put(key, node);
             size++;
         }
 
+    }
+
+    private void moveToFirst(Node<K, V> exNode) {
+        if (exNode == head) {
+            return;
+        }
+        detach(exNode);
+        addFirst(exNode);
     }
 
     private void detach(Node<K, V> node) {
@@ -82,7 +92,7 @@ public final class LruCache<K, V> implements Cache<K, V> {
         node.next = null;
     }
 
-    private void moveToFront(Node<K, V> newNode) {
+    private void addFirst(Node<K, V> newNode) {
 
         newNode.prev = null;
         newNode.next = head;
