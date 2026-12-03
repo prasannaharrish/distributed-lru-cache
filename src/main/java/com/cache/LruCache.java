@@ -15,7 +15,7 @@ import java.util.Optional;
 public final class LruCache<K, V> implements Cache<K, V> {
 
     private final int capacity;
-    private HashMap<K, Node<K, V>> map = new HashMap<>();
+    private final HashMap<K, Node<K, V>> map = new HashMap<>();
     private Node<K, V> head;
     private Node<K, V> tail;
     private int size;
